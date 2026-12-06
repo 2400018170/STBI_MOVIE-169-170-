@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOVIE STBI - Pencarian Film</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>MOVIE STBI</h1>
+        <p>Sistem Temu Balik Informasi Film</p>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <h2>Temukan Film Favoritmu</h2>
+            <p>
+                Cari film berdasarkan judul atau deskripsi cerita.
+                Masukkan kata kunci dan temukan film yang paling relevan.
+            </p>
+        </section>
+
+        <section class="search-box">
+            <form method="POST" action="/">
+                <label for="query">Masukkan Kata Kunci Film</label>
+
+                <input
+                    type="text"
+                    id="query"
+                    name="query"
+                    placeholder="Contoh: Spider-Man atau superhero bitten by a spider"
+                    value="{{ query }}"
+                    required
+                >
+
+                <button type="submit">Cari Film</button>
+            </form>
+        </section>
+
+        {% if query %}
+        <section class="results">
+
+            <h2>Hasil Pencarian</h2>
+
+            <p class="result-count">
+                Ditemukan {{ jumlah_hasil }} film yang relevan.
+            </p>
+
+            {% if hasil %}
+
+            <div class="movie-slider">
+
+                {% for film in hasil %}
+                <article
+                    class="movie-card"
+                    onclick="bukaDetail(this)"
+                    data-title="{{ film.title }}"
+                    data-year="{{ film.year }}"
+                    data-genres="{{ film.genres }}"
+                    data-synopsis="{{ film.synopsis }}"
+                    data-similarity="{{ film.percentage }}"
+                    data-poster="{{ film.poster or '' }}"
+                >
+
+                    {% if film.poster %}
+                    <img
+                        src="{{ film.poster }}"
+                        alt="Poster {{ film.title }}"
+                        class="movie-poster"
+                        loading="lazy"
+                    >
+                    {% else %}
+                    <div class="poster-placeholder">
+                        Poster tidak tersedia
+                    </div>
+                    {% endif %}
+
+                    <div class="movie-info">
+                        <h3>{{ film.title }}</h3>
+                        <p>{{ film.year }}</p>
+                        <span>{{ film.percentage }}% relevan</span>
+                    </div>
+
+                </article>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="empty">
+                Film yang relevan tidak ditemukan.
+            </div>
+
+            {% endif %}
+
+        </section>
+        {% endif %}
+
+    </main>
+
+    <!-- Pop-up Detail Film -->
+    <div id="movieModal" class="movie-modal" onclick="tutupDetail(event)">
+
+        <div class="modal-content">
+
+            <button class="close-modal"
+                    onclick="tutupDetail()">
+                &times;
+            </button>
+
+            <img id="modalPoster" src="" alt="Poster Film">
+
+            <div class="modal-info">
+                <h2 id="modalTitle"></h2>
+                <p><strong>Tahun:</strong> <span id="modalYear"></span></p>
+                <p><strong>Genre:</strong> <span id="modalGenres"></span></p>
+                <p><strong>Similarity:</strong> <span id="modalSimilarity"></span>%</p>
+
+                <h3>Sinopsis</h3>
+                <p id="modalSynopsis"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer>
+        MOVIE STBI &copy; 2026 | Sistem Temu Balik Informasi Film 2400018170-2400018169
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
